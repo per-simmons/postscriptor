@@ -1,0 +1,49 @@
+{
+  "records": [
+    {
+      "fields": {
+        "Name": "Garden Update 1 - Winter Vegetables",
+        "newsletter_record_id": "garden-nov-2025-001",
+        "headline": "Winter Vegetables Taking Off",
+        "raw_newsletter_text": "The cooler weather has been a blessing for our brassicas. Kale, spinach, and Swiss chard are producing abundantly now that the summer heat has passed. Pro tip: frost actually makes these greens sweeter by converting starches to sugars.",
+        "image_raw_url": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200"
+      }
+    },
+    {
+      "fields": {
+        "Name": "Garden Update 2 - Late Season Flowers",
+        "newsletter_record_id": "garden-nov-2025-002",
+        "headline": "Late Season Flowers Blooming",
+        "raw_newsletter_text": "Do not put away those pruning shears yet! Chrysanthemums, asters, and even some hardy roses are still putting on a show. These late bloomers are essential for pollinators preparing for winter.",
+        "image_raw_url": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200"
+      }
+    },
+    {
+      "fields": {
+        "Name": "Garden Update 3 - Herb Harvest",
+        "newsletter_record_id": "garden-nov-2025-003",
+        "headline": "Herb Garden Harvest Time",
+        "raw_newsletter_text": "This is the perfect time to harvest perennial herbs before hard frost arrives. Rosemary, thyme, and sage can be dried or frozen for winter cooking. The essential oils are most concentrated right now.",
+        "image_raw_url": "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?w=1200"
+      }
+    },
+    {
+      "fields": {
+        "Name": "Garden Update 4 - Last Tomatoes",
+        "newsletter_record_id": "garden-nov-2025-004",
+        "headline": "Last Tomatoes of the Season",
+        "raw_newsletter_text": "We pulled our remaining tomato plants this week, but do not toss those green tomatoes! Place them in a paper bag with a banana to speed ripening, or try making fried green tomatoes.",
+        "image_raw_url": "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=1200"
+      }
+    },
+    {
+      "fields": {
+        "Name": "Garden Update 5 - Tool Prep",
+        "newsletter_record_id": "garden-nov-2025-005",
+        "headline": "Preparing Tools for Winter",
+        "raw_newsletter_text": "A little maintenance now saves headaches later. Clean all dirt from tools, sharpen blades, and apply a light coat of oil to prevent rust. Your future self will thank you when spring planting season arrives.",
+        "image_raw_url": "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=1200"
+      }
+    }
+  ]
+}

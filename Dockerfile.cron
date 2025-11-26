@@ -1,0 +1,37 @@
+# =============================================
+# POSTSCRIPTOR - Cron Job Dockerfile
+# Polls RSS feeds for new articles
+# =============================================
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV PIP_NO_CACHE_DIR=1
+
+# Set work directory
+WORKDIR /app
+
+# Install system dependencies (minimal for cron)
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+COPY requirements.txt .
+RUN pip install --upgrade pip && \
+    pip install -r requirements.txt
+
+# Copy application code
+COPY app/ ./app/
+
+# Copy cron script
+COPY scripts/poll_feeds.py ./scripts/
+
+# Create non-root user for security
+RUN useradd -m -u 1000 appuser && \
+    chown -R appuser:appuser /app
+USER appuser
+
+# Run the feed polling script
+CMD ["python", "scripts/poll_feeds.py"]

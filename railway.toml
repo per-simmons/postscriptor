@@ -1,0 +1,17 @@
+# =============================================
+# POSTSCRIPTOR - Railway Configuration
+# =============================================
+# This configures the build and deploy on Railway
+
+[build]
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# Health check endpoint
+healthcheckPath = "/health"
+healthcheckTimeout = 30
+
+# Restart policy
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3

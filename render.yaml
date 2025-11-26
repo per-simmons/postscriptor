@@ -1,0 +1,129 @@
+# ===========================================
+# POSTSCRIPTOR - Render Blueprint
+# ===========================================
+# This file defines all services for deployment
+# Push to GitHub and connect to Render to deploy
+# ===========================================
+
+services:
+  # -----------------------------------------
+  # FastAPI Backend (API Server)
+  # -----------------------------------------
+  - type: web
+    name: postscriptor-api
+    runtime: docker
+    region: oregon
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AYRSHARE_API_KEY
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: postscriptor-redis
+          property: connectionString
+
+  # -----------------------------------------
+  # RQ Worker (Background Job Processor)
+  # -----------------------------------------
+  - type: worker
+    name: postscriptor-worker
+    runtime: docker
+    region: oregon
+    plan: starter
+    dockerfilePath: ./Dockerfile.worker
+    dockerContext: .
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AYRSHARE_API_KEY
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: postscriptor-redis
+          property: connectionString
+
+  # -----------------------------------------
+  # Next.js Frontend
+  # -----------------------------------------
+  - type: web
+    name: postscriptor-frontend
+    runtime: node
+    region: oregon
+    plan: starter
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: postscriptor-api
+          envVarKey: RENDER_EXTERNAL_URL
+
+  # -----------------------------------------
+  # Redis (Job Queue)
+  # -----------------------------------------
+  - type: redis
+    name: postscriptor-redis
+    region: oregon
+    plan: starter
+    maxmemoryPolicy: noeviction
+    ipAllowList: []  # Only allow internal connections
+
+  # -----------------------------------------
+  # Cron Job: RSS Feed Poller
+  # Runs every 5 minutes to check for new articles
+  # -----------------------------------------
+  - type: cron
+    name: postscriptor-poller
+    runtime: docker
+    region: oregon
+    plan: starter
+    schedule: "*/5 * * * *"
+    dockerfilePath: ./Dockerfile.cron
+    dockerContext: .
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: postscriptor-redis
+          property: connectionString

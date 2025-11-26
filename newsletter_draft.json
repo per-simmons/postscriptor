@@ -1,0 +1,100 @@
+{
+  "title": "This Week in the Garden: 5 Things Growing Strong",
+  "subtitle": "Late November garden updates, winter prep tips, and what is thriving right now",
+  "status": "draft",
+  "content_json": [
+    {
+      "type": "heading",
+      "level": 1,
+      "children": [{"text": "This Week in the Garden"}]
+    },
+    {
+      "type": "paragraph",
+      "children": [{"text": "Welcome back to Under Cultivation! As we head into late November, the garden is transitioning beautifully. Here are five highlights from this week that prove gardening never truly stops."}]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [{"text": "1. Winter Vegetables Taking Off"}]
+    },
+    {
+      "type": "image",
+      "src": "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200",
+      "alt": "Lush vegetable garden with leafy greens",
+      "caption": "The kale and spinach are thriving in cooler temperatures"
+    },
+    {
+      "type": "paragraph",
+      "children": [{"text": "The cooler weather has been a blessing for our brassicas. Kale, spinach, and Swiss chard are producing abundantly now that the summer heat has passed. Pro tip: frost actually makes these greens sweeter by converting starches to sugars."}]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [{"text": "2. Late Season Flowers Still Blooming"}]
+    },
+    {
+      "type": "image",
+      "src": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200",
+      "alt": "Colorful flower garden in autumn",
+      "caption": "Chrysanthemums and asters adding color to the fall garden"
+    },
+    {
+      "type": "paragraph",
+      "children": [{"text": "Do not put away those pruning shears yet! Chrysanthemums, asters, and even some hardy roses are still putting on a show. These late bloomers are essential for pollinators preparing for winter."}]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [{"text": "3. Herb Garden Harvest Time"}]
+    },
+    {
+      "type": "image",
+      "src": "https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?w=1200",
+      "alt": "Fresh herbs growing in garden",
+      "caption": "Rosemary, thyme, and sage ready for harvest"
+    },
+    {
+      "type": "paragraph",
+      "children": [{"text": "This is the perfect time to harvest perennial herbs before hard frost arrives. Rosemary, thyme, and sage can be dried or frozen for winter cooking. The essential oils are most concentrated right now."}]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [{"text": "4. Last Tomatoes of the Season"}]
+    },
+    {
+      "type": "image",
+      "src": "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=1200",
+      "alt": "Ripe tomatoes on the vine",
+      "caption": "Green tomatoes ripening indoors after the final harvest"
+    },
+    {
+      "type": "paragraph",
+      "children": [{"text": "We pulled our remaining tomato plants this week, but do not toss those green tomatoes! Place them in a paper bag with a banana to speed ripening, or try making fried green tomatoes - a Southern classic for a reason."}]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [{"text": "5. Preparing Tools for Winter Storage"}]
+    },
+    {
+      "type": "image",
+      "src": "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=1200",
+      "alt": "Garden tools organized and clean",
+      "caption": "Clean, oiled, and ready for spring"
+    },
+    {
+      "type": "paragraph",
+      "children": [{"text": "A little maintenance now saves headaches later. Clean all dirt from tools, sharpen blades, and apply a light coat of oil to prevent rust. Your future self will thank you when spring planting season arrives."}]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "children": [{"text": "Until Next Week"}]
+    },
+    {
+      "type": "paragraph",
+      "children": [{"text": "That is a wrap for this week's garden update! Remember: even in the quieter months, there is always something growing, something to harvest, and something to plan for. Happy gardening!"}]
+    }
+  ]
+}

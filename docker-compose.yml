@@ -1,0 +1,61 @@
+# =============================================
+# POSTSCRIPTOR - Local Development
+# =============================================
+# Run with: docker-compose up -d
+
+version: '3.8'
+
+services:
+  # ----- FastAPI Application -----
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+    volumes:
+      # Mount code for hot reload in development
+      - ./app:/app/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # ----- RQ Worker (Background Jobs) -----
+  worker:
+    build: .
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+    volumes:
+      - ./app:/app/app
+    command: rq worker default high --url redis://redis:6379
+
+  # ----- RQ Scheduler (Periodic Jobs) -----
+  scheduler:
+    build: .
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+    volumes:
+      - ./app:/app/app
+    command: rqscheduler --host redis --port 6379
+
+  # ----- Redis -----
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
+volumes:
+  redis_data:
