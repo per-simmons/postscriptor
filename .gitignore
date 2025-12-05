@@ -79,3 +79,6 @@ service-account.json
 
 # PRD contains credentials - don't commit
 Postscriptor-PRD-*.md
+
+# n8n workflow exports (contain API keys)
+Pivot-5-Social-Post-Automation-*.json
