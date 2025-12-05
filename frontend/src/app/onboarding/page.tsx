@@ -8,13 +8,13 @@ import {
   CheckCircle2,
   Loader2,
   ArrowRight,
-  Sparkles,
   FileText,
   Image as ImageIcon,
   LayoutGrid,
   AlertCircle,
   ExternalLink,
   ChevronRight,
+  Sparkles,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -36,10 +36,12 @@ type OnboardingStep =
   | "error"
 
 interface DiscoveredFeed {
+  success: boolean
   feed_url: string
   feed_title: string
-  description: string
+  description?: string
   platform: string
+  method: string
 }
 
 interface ProcessingState {
@@ -90,24 +92,20 @@ export default function OnboardingPage() {
     setStep("creating-feed")
 
     try {
-      const feed = await api.createFeed({
-        user_id: userId,
-        feed_url: discoveredFeed.feed_url,
-        feed_title: discoveredFeed.feed_title,
+      const result = await api.createFeed({
         newsletter_url: url,
-        platform: discoveredFeed.platform,
+        newsletter_name: discoveredFeed.feed_title,
         default_platforms: ["instagram", "linkedin"],
-        auto_publish: false,
       })
 
-      setCreatedFeed(feed)
+      setCreatedFeed(result.feed)
       setStep("polling")
 
       // Trigger initial poll
-      await api.pollFeed(feed.id)
+      await api.pollFeed(result.feed.id)
 
       // Start monitoring jobs
-      startJobMonitoring(feed.id)
+      startJobMonitoring(result.feed.id)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create feed")
       setStep("error")
@@ -120,7 +118,8 @@ export default function OnboardingPage() {
 
     const pollJobs = async () => {
       try {
-        const jobs = await api.getJobs(feedId)
+        const result = await api.getJobs(feedId)
+        const jobs = result.jobs || []
 
         if (jobs.length === 0) {
           // No jobs yet, keep waiting
@@ -147,8 +146,8 @@ export default function OnboardingPage() {
 
         // If all done, fetch generated posts
         if (pendingOrProcessing.length === 0 && completed.length > 0) {
-          const posts = await api.getPosts(userId, "pending_approval")
-          setGeneratedPosts(posts)
+          const postsResult = await api.getPosts(userId, "pending_approval")
+          setGeneratedPosts(postsResult.posts || [])
           setStep("complete")
           return
         }
@@ -230,12 +229,7 @@ export default function OnboardingPage() {
       {/* Header */}
       <header className="border-b border-border/40">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center">
-              <Sparkles className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="font-semibold text-lg">Postscriptor</span>
-          </div>
+          <span className="font-semibold text-lg">Postscriptor</span>
         </div>
       </header>
 

@@ -9,6 +9,9 @@ from app.services.supabase import get_supabase_client
 
 router = APIRouter()
 
+# Default test user UUID
+TEST_USER_ID = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+
 
 # ----- Pydantic Models -----
 
@@ -37,7 +40,7 @@ class SlideReorder(BaseModel):
 
 @router.get("")
 async def list_posts(
-    user_id: str = "test-user",
+    user_id: str = TEST_USER_ID,
     status: str = None,
     limit: int = 50
 ):
@@ -59,7 +62,7 @@ async def list_posts(
 
 
 @router.get("/pending")
-async def list_pending_posts(user_id: str = "test-user"):
+async def list_pending_posts(user_id: str = TEST_USER_ID):
     """List posts pending approval."""
     supabase = get_supabase_client()
 
@@ -74,7 +77,7 @@ async def list_pending_posts(user_id: str = "test-user"):
 
 
 @router.get("/{post_id}")
-async def get_post(post_id: str, user_id: str = "test-user"):
+async def get_post(post_id: str, user_id: str = TEST_USER_ID):
     """Get a specific post with all platform versions."""
     supabase = get_supabase_client()
 
@@ -92,7 +95,7 @@ async def get_post(post_id: str, user_id: str = "test-user"):
 
 
 @router.put("/{post_id}")
-async def update_post(post_id: str, updates: dict, user_id: str = "test-user"):
+async def update_post(post_id: str, updates: dict, user_id: str = TEST_USER_ID):
     """Update base content (applies to all platforms)."""
     supabase = get_supabase_client()
 
@@ -122,7 +125,7 @@ async def update_post(post_id: str, updates: dict, user_id: str = "test-user"):
 
 
 @router.post("/{post_id}/approve")
-async def approve_post(post_id: str, user_id: str = "test-user"):
+async def approve_post(post_id: str, user_id: str = TEST_USER_ID):
     """Approve a post for publishing."""
     supabase = get_supabase_client()
 
@@ -154,7 +157,7 @@ async def approve_post(post_id: str, user_id: str = "test-user"):
 
 
 @router.post("/{post_id}/reject")
-async def reject_post(post_id: str, user_id: str = "test-user"):
+async def reject_post(post_id: str, user_id: str = TEST_USER_ID):
     """Reject/archive a post."""
     supabase = get_supabase_client()
 
@@ -170,7 +173,7 @@ async def reject_post(post_id: str, user_id: str = "test-user"):
 # ----- Platform-specific editing -----
 
 @router.get("/{post_id}/platforms/{platform}")
-async def get_platform_post(post_id: str, platform: str, user_id: str = "test-user"):
+async def get_platform_post(post_id: str, platform: str, user_id: str = TEST_USER_ID):
     """Get platform-specific version of a post."""
     supabase = get_supabase_client()
 
@@ -204,7 +207,7 @@ async def update_platform_post(
     post_id: str,
     platform: str,
     updates: PlatformPostEdit,
-    user_id: str = "test-user"
+    user_id: str = TEST_USER_ID
 ):
     """Edit platform-specific content."""
     supabase = get_supabase_client()
@@ -239,7 +242,7 @@ async def update_platform_post(
 
 
 @router.put("/{post_id}/platforms/{platform}/toggle")
-async def toggle_platform(post_id: str, platform: str, user_id: str = "test-user"):
+async def toggle_platform(post_id: str, platform: str, user_id: str = TEST_USER_ID):
     """Toggle platform on/off."""
     supabase = get_supabase_client()
 
@@ -274,7 +277,7 @@ async def update_slide(
     post_id: str,
     slide_num: int,
     updates: SlideEdit,
-    user_id: str = "test-user"
+    user_id: str = TEST_USER_ID
 ):
     """Edit a specific slide across all platforms."""
     supabase = get_supabase_client()
@@ -310,7 +313,7 @@ async def update_slide(
 
 
 @router.post("/{post_id}/slides/reorder")
-async def reorder_slides(post_id: str, order: SlideReorder, user_id: str = "test-user"):
+async def reorder_slides(post_id: str, order: SlideReorder, user_id: str = TEST_USER_ID):
     """Reorder slides."""
     supabase = get_supabase_client()
 
@@ -346,7 +349,7 @@ async def reorder_slides(post_id: str, order: SlideReorder, user_id: str = "test
 # ----- Publishing -----
 
 @router.post("/{post_id}/publish")
-async def publish_post(post_id: str, user_id: str = "test-user"):
+async def publish_post(post_id: str, user_id: str = TEST_USER_ID):
     """Publish to all enabled platforms."""
     supabase = get_supabase_client()
 
@@ -378,7 +381,7 @@ async def publish_post(post_id: str, user_id: str = "test-user"):
 
 
 @router.post("/{post_id}/platforms/{platform}/publish")
-async def publish_to_platform(post_id: str, platform: str, user_id: str = "test-user"):
+async def publish_to_platform(post_id: str, platform: str, user_id: str = TEST_USER_ID):
     """Publish to a specific platform."""
     from app.jobs.tasks import publish_to_platform
 

@@ -4,7 +4,8 @@ AI-powered content extraction using Gemini 2.0 Flash.
 Extracts structured content from newsletter HTML for carousel generation.
 """
 import json
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 from bs4 import BeautifulSoup
 
 from app.config import get_settings
@@ -13,8 +14,8 @@ from app.config import get_settings
 def get_gemini_client():
     """Initialize Gemini client."""
     settings = get_settings()
-    genai.configure(api_key=settings.gemini_api_key)
-    return genai.GenerativeModel('gemini-2.0-flash-exp')
+    client = genai.Client(api_key=settings.gemini_api_key)
+    return client
 
 
 EXTRACTION_PROMPT = """
@@ -42,19 +43,21 @@ Analyze this newsletter and return a JSON response with the following structure:
 
     "overall_theme": "One sentence describing the newsletter theme",
 
-    "suggested_caption": "Instagram caption (150-200 chars) with personality",
+    "suggested_caption": "Engaging 1-2 sentence caption for social media that hooks readers and makes them want to swipe through the carousel",
 
     "suggested_hashtags": ["hashtag1", "hashtag2", ...],
 
     "tone": "professional" | "casual" | "educational" | "inspiring" | "entertaining"
 }}
 
-Guidelines:
+IMPORTANT RULES:
+- DO NOT use any emojis anywhere in your response
+- Generate an engaging caption that works for Instagram/LinkedIn carousel posts
 - Extract 3-10 sections depending on content length
 - Each section should work as a standalone carousel slide
 - Headlines should be attention-grabbing and concise
 - Body text should be scannable and valuable
-- Suggest relevant hashtags (5-10)
+- Suggest relevant hashtags (5-10) without the # symbol
 - Match the tone to the original newsletter
 
 Return ONLY valid JSON, no markdown code blocks or additional text.
@@ -71,6 +74,7 @@ def extract_newsletter_content(html_content: str, title: str = "") -> dict:
 
     Returns:
         Structured content dict with sections, hashtags, etc.
+        Now includes 'article_text' key with the full cleaned text (no images)
     """
     # Clean HTML to plain text for better AI processing
     cleaned_text = clean_html(html_content)
@@ -82,9 +86,12 @@ def extract_newsletter_content(html_content: str, title: str = "") -> dict:
     )
 
     try:
-        # Call Gemini
-        model = get_gemini_client()
-        response = model.generate_content(prompt)
+        # Call Gemini with new SDK
+        client = get_gemini_client()
+        response = client.models.generate_content(
+            model='gemini-2.0-flash-exp',
+            contents=prompt
+        )
 
         # Parse JSON response
         result_text = response.text.strip()
@@ -99,8 +106,11 @@ def extract_newsletter_content(html_content: str, title: str = "") -> dict:
 
         extracted = json.loads(result_text)
 
-        # Add extracted images from HTML
-        extracted['extracted_images'] = extract_images_from_html(html_content)
+        # NEW: Add the full article text (for AI image generation context)
+        extracted['article_text'] = cleaned_text
+
+        # REMOVED: No longer extracting images from HTML
+        # extracted['extracted_images'] = extract_images_from_html(html_content)
 
         return extracted
 
@@ -145,10 +155,23 @@ def extract_images_from_html(html: str) -> list[dict]:
         # Skip tracking pixels and tiny images
         width = img.get('width', '')
         height = img.get('height', '')
-        if width and int(width) < 50:
-            continue
-        if height and int(height) < 50:
-            continue
+
+        # Handle width/height that might be floats or have units
+        try:
+            if width:
+                width_val = int(float(str(width).replace('px', '').replace('%', '')))
+                if width_val < 50:
+                    continue
+        except (ValueError, TypeError):
+            pass  # If we can't parse, include the image
+
+        try:
+            if height:
+                height_val = int(float(str(height).replace('px', '').replace('%', '')))
+                if height_val < 50:
+                    continue
+        except (ValueError, TypeError):
+            pass  # If we can't parse, include the image
 
         images.append({
             'url': src,
@@ -179,8 +202,7 @@ def create_fallback_extraction(title: str, text: str) -> dict:
         "newsletter_type": "story",
         "sections": sections,
         "overall_theme": title or "Newsletter update",
-        "suggested_caption": title[:150] if title else "Check out our latest update!",
+        "suggested_caption": f"Check out our latest insights: {title[:100]}" if title else "Check out our latest update!",
         "suggested_hashtags": ["newsletter", "update", "content"],
-        "tone": "professional",
-        "extracted_images": []
+        "tone": "professional"
     }

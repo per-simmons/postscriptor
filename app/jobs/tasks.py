@@ -9,14 +9,39 @@ Jobs:
 - process_images: Image processing pipeline
 - publish_to_all_platforms: Publish to all enabled platforms
 - publish_to_platform: Publish to a specific platform
+- generate_video_background: Video generation pipeline (TikTok/Reels)
+- publish_video_to_platforms: Publish video via Ayrshare
 """
 import feedparser
+import ssl
+import urllib.request
 from datetime import datetime
 from rq import get_current_job
 from rq.decorators import job
 
 from app.jobs.scheduler import get_redis_connection
 from app.services.supabase import get_supabase_client
+
+
+def fetch_and_parse_feed(feed_url: str):
+    """
+    Fetch and parse an RSS feed with proper headers and SSL handling.
+    Handles SSL certificate issues and 403 Forbidden errors.
+    """
+    # Create SSL context that doesn't verify (for macOS dev environments)
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+
+    # Add User-Agent header to avoid 403 Forbidden
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+    }
+
+    request = urllib.request.Request(feed_url, headers=headers)
+    response = urllib.request.urlopen(request, context=ctx, timeout=30)
+    content = response.read()
+    return feedparser.parse(content)
 
 
 # ----- RSS POLLING JOBS -----
@@ -86,8 +111,8 @@ def check_feed_for_new_posts(feed_id: str, feed_url: str, last_guid: str = None)
     """
     supabase = get_supabase_client()
 
-    # Parse the feed
-    feed = feedparser.parse(feed_url)
+    # Parse the feed with proper headers and SSL handling
+    feed = fetch_and_parse_feed(feed_url)
 
     if not feed.entries:
         return False
@@ -354,4 +379,165 @@ def publish_to_single_platform(platform_post: dict) -> dict:
             .eq("id", platform_post["id"]) \
             .execute()
 
+        raise
+
+
+# ----- VIDEO GENERATION JOBS -----
+
+@job('high', connection=get_redis_connection(), timeout=3600)
+def generate_video_background(job_id: str):
+    """
+    Background job for video generation pipeline.
+
+    Runs the full 7-step video pipeline:
+    1. Fetch stories from Airtable
+    2. Fetch subject line from Airtable daily table
+    3. Generate cover SVG via render_social_subject
+    4. Process stories (Gemini resize + SVG overlay)
+    5. Animate images via Kling 2.5 Turbo Pro
+    6. Stitch videos via lucataco/video-merge
+    7. Add background music via Cloudinary
+
+    Timeout: 1 hour (videos typically take 15-20 min)
+    """
+    import asyncio
+    supabase = get_supabase_client()
+
+    # Update job status to processing
+    supabase.table("video_jobs") \
+        .update({
+            "status": "processing",
+            "started_at": datetime.utcnow().isoformat(),
+            "current_step": "initializing"
+        }) \
+        .eq("id", job_id) \
+        .execute()
+
+    def update_progress(progress):
+        """Callback to update job progress in database."""
+        supabase.table("video_jobs") \
+            .update({
+                "current_step": progress.current_step,
+                "progress_percent": progress.progress_percent,
+                "stories_count": progress.stories_count,
+                "clips_animated": progress.clips_animated,
+            }) \
+            .eq("id", job_id) \
+            .execute()
+
+    try:
+        # Get user_id from job
+        job_response = supabase.table("video_jobs") \
+            .select("user_id") \
+            .eq("id", job_id) \
+            .single() \
+            .execute()
+
+        user_id = job_response.data["user_id"]
+
+        # Run the video pipeline
+        from app.core.video_processor import generate_video
+        result = asyncio.run(generate_video(progress_callback=update_progress))
+
+        if not result.success:
+            raise Exception(result.error or "Video generation failed")
+
+        # Create video_posts record
+        video_post_data = {
+            "job_id": job_id,
+            "user_id": user_id,
+            "status": "pending_review",
+            "video_url": result.video_url,
+            "subject_line": result.subject_line,
+            "title_date": result.title_date,
+            "stories_count": result.stories_count,
+            "duration_seconds": result.duration_seconds,
+            "metadata": result.metadata,
+        }
+
+        supabase.table("video_posts").insert(video_post_data).execute()
+
+        # Update job as completed
+        supabase.table("video_jobs") \
+            .update({
+                "status": "completed",
+                "completed_at": datetime.utcnow().isoformat(),
+                "progress_percent": 100,
+                "current_step": "completed"
+            }) \
+            .eq("id", job_id) \
+            .execute()
+
+        print(f"Video generation complete for job {job_id}")
+        return {"status": "completed", "video_url": result.video_url}
+
+    except Exception as e:
+        # Mark job as failed
+        supabase.table("video_jobs") \
+            .update({
+                "status": "failed",
+                "error_message": str(e),
+                "completed_at": datetime.utcnow().isoformat()
+            }) \
+            .eq("id", job_id) \
+            .execute()
+
+        print(f"Video generation failed for job {job_id}: {e}")
+        raise
+
+
+@job('high', connection=get_redis_connection(), timeout=300)
+def publish_video_to_platforms(video_id: str, platforms: list[str]):
+    """
+    Publish a generated video to social platforms via Ayrshare.
+
+    Platforms: tiktok, instagram (Reels)
+    """
+    supabase = get_supabase_client()
+
+    # Get video details
+    video = supabase.table("video_posts") \
+        .select("*") \
+        .eq("id", video_id) \
+        .single() \
+        .execute()
+
+    if not video.data:
+        raise Exception(f"Video {video_id} not found")
+
+    try:
+        from app.services.ayrshare import publish_video
+        result = publish_video(
+            video_url=video.data["video_url"],
+            title=video.data.get("subject_line", "AI News"),
+            platforms=platforms
+        )
+
+        # Update video status
+        supabase.table("video_posts") \
+            .update({
+                "status": "published",
+                "published_at": datetime.utcnow().isoformat(),
+                "publish_platforms": result
+            }) \
+            .eq("id", video_id) \
+            .execute()
+
+        print(f"Video {video_id} published to {platforms}")
+        return {"status": "published", "platforms": result}
+
+    except Exception as e:
+        # Update status to failed
+        supabase.table("video_posts") \
+            .update({
+                "status": "publish_failed",
+                "metadata": {
+                    **video.data.get("metadata", {}),
+                    "publish_error": str(e)
+                }
+            }) \
+            .eq("id", video_id) \
+            .execute()
+
+        print(f"Video publish failed for {video_id}: {e}")
         raise

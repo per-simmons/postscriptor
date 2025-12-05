@@ -36,9 +36,19 @@ services:
         sync: false
       - key: REDIS_URL
         fromService:
-          type: redis
+          type: keyvalue
           name: postscriptor-redis
           property: connectionString
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: REPLICATE_API_KEY
+        sync: false
+      - key: AIRTABLE_API_KEY
+        sync: false
+      - key: AIRTABLE_BASE_ID
+        sync: false
 
   # -----------------------------------------
   # RQ Worker (Background Job Processor)
@@ -65,9 +75,13 @@ services:
         sync: false
       - key: CLOUDINARY_URL
         sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: REPLICATE_API_KEY
+        sync: false
       - key: REDIS_URL
         fromService:
-          type: redis
+          type: keyvalue
           name: postscriptor-redis
           property: connectionString
 
@@ -92,9 +106,9 @@ services:
           envVarKey: RENDER_EXTERNAL_URL
 
   # -----------------------------------------
-  # Redis (Job Queue)
+  # Key-Value Store (Job Queue - Redis compatible)
   # -----------------------------------------
-  - type: redis
+  - type: keyvalue
     name: postscriptor-redis
     region: oregon
     plan: starter
@@ -124,6 +138,6 @@ services:
         sync: false
       - key: REDIS_URL
         fromService:
-          type: redis
+          type: keyvalue
           name: postscriptor-redis
           property: connectionString

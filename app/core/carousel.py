@@ -46,8 +46,8 @@ def generate_carousel_slides(
     extracted_content: dict,
     processed_images: list[dict],
     style: str = 'minimal',
-    max_slides: int = 10,
-    include_header: bool = True,
+    max_slides: int = 5,
+    include_header: bool = False,
     include_cta: bool = True
 ) -> list[dict]:
     """

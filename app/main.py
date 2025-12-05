@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.api.routes import health, feeds, jobs, posts, platforms
+from app.api.routes import health, feeds, jobs, posts, platforms, pivot5, video, logs, auth
 
 
 @asynccontextmanager
@@ -50,6 +50,10 @@ app.include_router(feeds.router, prefix="/feeds", tags=["RSS Feeds"])
 app.include_router(jobs.router, prefix="/jobs", tags=["Processing Jobs"])
 app.include_router(posts.router, prefix="/posts", tags=["Social Posts"])
 app.include_router(platforms.router, prefix="/platforms", tags=["Platform Connections"])
+app.include_router(pivot5.router, prefix="/pivot5", tags=["Pivot 5"])
+app.include_router(video.router, prefix="/video", tags=["Video"])
+app.include_router(logs.router, prefix="/logs", tags=["Execution Logs"])
+app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 
 
 @app.get("/")

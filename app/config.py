@@ -25,17 +25,35 @@ class Settings(BaseSettings):
 
     # ----- Gemini AI -----
     gemini_api_key: str
+    image_generation_delay_seconds: float = 1.0  # Delay between image generations to avoid rate limits
 
     # ----- Ayrshare (Social Media API) -----
     # Handles all platforms: Instagram, TikTok, LinkedIn, Twitter, Facebook
     # Supports multi-tenant user profiles for scaling
     ayrshare_api_key: str = ""
 
-    # ----- Cloudinary -----
+    # ----- OpenAI (Pivot 5 image resizing + caption generation) -----
+    openai_api_key: str = ""
+
+    # ----- Airtable (Pivot 5 data source) -----
+    airtable_api_key: str = ""
+    airtable_base_id: str = ""
+    airtable_table_id: str = ""
+
+    # ----- Supabase Pivot Studio (Edge Functions) -----
+    supabase_pivot_studio_url: str = ""
+    supabase_pivot_studio_anon_key: str = ""
+    supabase_edge_function_name: str = "render_social"
+
+    # ----- Cloudinary (unsigned upload) -----
     cloudinary_url: str = ""
     cloudinary_cloud_name: str = ""
+    cloudinary_upload_preset: str = ""
     cloudinary_api_key: str = ""
     cloudinary_api_secret: str = ""
+
+    # ----- Replicate (Video Animation) -----
+    replicate_api_key: str = ""
 
     # ----- RSS Polling -----
     rss_poll_interval_minutes: int = 5
