@@ -25,8 +25,8 @@ RUN pip install --upgrade pip && \
 # Copy application code
 COPY app/ ./app/
 
-# Copy cron script
-COPY scripts/poll_feeds.py ./scripts/
+# Copy entire scripts directory (poll_feeds.py imports from app modules)
+COPY scripts/ ./scripts/
 
 # Create non-root user for security
 RUN useradd -m -u 1000 appuser && \
